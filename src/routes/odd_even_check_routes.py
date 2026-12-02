@@ -1,4 +1,5 @@
 import json
+import logging
 from typing import Any, Final
 
 from fastapi import APIRouter
@@ -9,6 +10,7 @@ from src.exceptions.entry_refused_exception import EntryRefusedError, RequestNot
 from src.exceptions.errorcodes.errorcodes import ErrorCode
 from src.models.odd_even_check_models import CheckRequest
 from src.services.odd_even_classifier import classify
+from src.utility.logger import log_event, record_entry_length
 
 ENTRY_KEY: Final = "entry"
 
@@ -18,7 +20,9 @@ router = APIRouter()
 @router.post("/odd-even-checks")
 async def check_odd_or_even(request: Request) -> JSONResponse:
     entry = _entry_from(await request.body())
+    record_entry_length(len(entry))
     result = classify(entry)
+    log_event(logging.INFO, "Check completed", classification=result.classification.value)
     return JSONResponse(result.model_dump(mode="json"))
 
 

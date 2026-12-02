@@ -1,3 +1,4 @@
+import logging
 from datetime import UTC, datetime
 from typing import Final, Literal
 
@@ -9,6 +10,7 @@ from src.exceptions.entry_refused_exception import EntryRefusedError, RequestNot
 from src.exceptions.errorcodes.errorcodes import ERROR_DEFINITIONS, ErrorCode
 from src.middleware.correlation_id import CORRELATION_ID_HEADER, correlation_id_of
 from src.models.odd_even_check_models import Error, ErrorResponse
+from src.utility.logger import entry_length, log_event
 
 ENTRY_FIELD: Final[Literal["entry"]] = "entry"
 
@@ -39,16 +41,23 @@ def error_response(
 
 async def handle_entry_refused(request: Request, exc: Exception) -> Response:
     assert isinstance(exc, EntryRefusedError)
+    _log_refusal(exc.code)
     return error_response(exc.code, correlation_id_of(request), ENTRY_FIELD)
 
 
 async def handle_request_not_valid(request: Request, exc: Exception) -> Response:
     assert isinstance(exc, RequestNotValidError)
+    _log_refusal(exc.code)
     return error_response(exc.code, correlation_id_of(request))
 
 
 async def handle_unexpected(request: Request, exc: Exception) -> Response:
     return error_response(ErrorCode.INTERNAL_ERROR, correlation_id_of(request))
+
+
+def _log_refusal(code: ErrorCode) -> None:
+    # Only the entry's length: the raw entry is never logged (API § 8).
+    log_event(logging.WARNING, "Request refused", code=code.value, entryLength=entry_length())
 
 
 def register_exception_handlers(app: FastAPI) -> None:
