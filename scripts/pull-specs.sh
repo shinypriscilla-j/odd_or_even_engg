@@ -13,13 +13,13 @@
 # commit per pull) enter this repo, never the rest of the PM repo or its history.
 #
 # Env overrides:
-#   PM_URL  PM repo to read from (default: https://github.com/shinypriscilla-j/even-and-odd-python.git)
+#   PM_URL  PM repo to read from (default: https://github.com/MithunAcx/even-and-odd-python.git)
 set -euo pipefail
 
 kind="${1:-}"
 unit="${2:-}"
 ref="${3:-main}"
-pm_url="${PM_URL:-https://github.com/shinypriscilla-j/even-and-odd-python.git}"
+pm_url="${PM_URL:-https://github.com/MithunAcx/even-and-odd-python.git}"
 
 case "$kind" in
   api|ui) ;;

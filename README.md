@@ -1,7 +1,7 @@
 # odd_or_even_engg
 
 Engineering repo. Specs come from the product-management repo
-([even-and-odd-python](https://github.com/shinypriscilla-j/even-and-odd-python))
+([even-and-odd-python](https://github.com/MithunAcx/even-and-odd-python))
 and are brought in per task branch with `git subtree`, so each branch carries only
 the specs it needs.
 
