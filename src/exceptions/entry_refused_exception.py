@@ -7,3 +7,9 @@ class EntryRefusedError(Exception):
     def __init__(self, code: ErrorCode) -> None:
         super().__init__(code.value)
         self.code = code
+
+
+class RequestNotValidError(Exception):
+    """The request failed to parse before the entry rules could run (OEC-4000)."""
+
+    code = ErrorCode.REQUEST_NOT_VALID
