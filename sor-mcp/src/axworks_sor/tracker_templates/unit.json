@@ -1,0 +1,8 @@
+{
+  "type": "unit",
+  "work_packages": [
+    { "id": "unit-spec", "name": "Unit Spec",
+      "activities": ["ba-unit-intent", "ba-unit-requirements", "architect-unit-design",
+                     "architect-unit-tasks", "ba-unit-readiness", "spec-approval"] }
+  ]
+}

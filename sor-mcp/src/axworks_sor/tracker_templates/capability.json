@@ -1,0 +1,11 @@
+{
+  "type": "capability",
+  "work_packages": [
+    { "id": "capability-definition", "name": "Capability Definition",
+      "activities": ["architect-cap-design", "pm-capability-sweep", "ba-cap-propose", "pm-spec-review", "merge"] },
+    { "id": "capability-to-unit-split", "name": "Capability-to-Unit Split",
+      "activities": ["ba-cap-unit-split", "ba-unit-requirements", "pm-unit-status-update"] },
+    { "id": "capability-assurance", "name": "Capability Assurance",
+      "activities": ["qa-test-design", "qa-test-execution", "ba-spec-validate", "pm-unit-status-update"] }
+  ]
+}
