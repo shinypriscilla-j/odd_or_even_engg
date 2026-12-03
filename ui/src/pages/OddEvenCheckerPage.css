@@ -101,6 +101,11 @@ body {
   color: var(--primary-text);
 }
 
+.odd-even-checker .btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .odd-even-checker .btn-secondary {
   background: var(--secondary);
   color: var(--text);

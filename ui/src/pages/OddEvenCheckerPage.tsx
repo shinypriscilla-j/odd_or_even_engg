@@ -21,14 +21,18 @@ export default function OddEvenCheckerPage() {
   const [entry, setEntry] = useState('')
   const [result, setResult] = useState<CheckResult | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  const [checking, setChecking] = useState(false)
   const numberInput = useRef<HTMLInputElement>(null)
   // Each check gets a number; only the answer to the latest one is shown.
   const latestCheck = useRef(0)
 
   async function handleCheck() {
     const checkId = ++latestCheck.current
+    // The earlier result or message stays on screen until this answer arrives.
+    setChecking(true)
     const outcome = await checkOddOrEven(entry)
     if (checkId !== latestCheck.current) return
+    setChecking(false)
     if (outcome.kind === 'result') {
       setResult(outcome.result)
       setMessage(null)
@@ -66,7 +70,12 @@ export default function OddEvenCheckerPage() {
         )}
       </div>
       <div className="actions">
-        <button type="button" className="btn-primary" onClick={handleCheck}>
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={handleCheck}
+          disabled={checking}
+        >
           {CHECK_LABEL}
         </button>
         <button type="button" className="btn-secondary">
