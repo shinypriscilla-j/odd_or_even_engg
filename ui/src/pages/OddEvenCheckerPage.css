@@ -92,3 +92,14 @@ body {
   color: var(--text);
   border-color: var(--border);
 }
+
+.odd-even-checker .result {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--result-border);
+  background: var(--result-bg);
+  border-radius: 6px;
+  font-weight: 600;
+  /* Long numbers wrap, never truncated (BR-07). */
+  overflow-wrap: anywhere;
+}
