@@ -1,0 +1,94 @@
+/* Values from contracts/html-mockup.html, Screen 1. */
+:root {
+  --bg: #f4f5f7;
+  --card: #ffffff;
+  --text: #1f2328;
+  --border: #c9ced6;
+  --primary: #1f5fbf;
+  --primary-text: #ffffff;
+  --secondary: #e6e9ee;
+  --result-bg: #eaf3ea;
+  --result-border: #3d8b40;
+  --error: #b3261e;
+  --focus-ring: rgba(31, 95, 191, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.odd-even-checker {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+}
+
+.odd-even-checker h1 {
+  font-size: 22px;
+  margin: 0 0 20px;
+}
+
+.odd-even-checker .field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.odd-even-checker .field input {
+  width: 100%;
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text);
+}
+
+.odd-even-checker .field input:focus {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.odd-even-checker .actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.odd-even-checker .actions button {
+  flex: 1;
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.odd-even-checker .btn-primary {
+  background: var(--primary);
+  color: var(--primary-text);
+}
+
+.odd-even-checker .btn-secondary {
+  background: var(--secondary);
+  color: var(--text);
+  border-color: var(--border);
+}
