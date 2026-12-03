@@ -83,8 +83,8 @@ describe('F03 Check an entry and show its result', () => {
     await user.click(check)
 
     expect(checkMock).toHaveBeenCalledWith('8')
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      /^8 is an Even number$/,
+    expect((await screen.findByRole('status')).textContent).toBe(
+      '8 is an Even number',
     )
   })
 
@@ -95,8 +95,8 @@ describe('F03 Check an entry and show its result', () => {
     await user.type(field, '7')
     await user.click(check)
 
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      /^7 is an Odd number$/,
+    expect((await screen.findByRole('status')).textContent).toBe(
+      '7 is an Odd number',
     )
   })
 
@@ -108,8 +108,8 @@ describe('F03 Check an entry and show its result', () => {
     await user.click(check)
 
     expect(checkMock).toHaveBeenCalledWith('+007')
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      /^7 is an Odd number$/,
+    expect((await screen.findByRole('status')).textContent).toBe(
+      '7 is an Odd number',
     )
     expect(field).toHaveValue('+007')
   })
@@ -175,7 +175,7 @@ describe('F03 Check an entry and show its result', () => {
     await releaseSecond(odd('9'))
     await releaseFirst(even('8'))
 
-    expect(screen.getByRole('status')).toHaveTextContent(/^9 is an Odd number$/)
+    expect(screen.getByRole('status').textContent).toBe('9 is an Odd number')
     expect(screen.queryByText('8 is an Even number')).not.toBeInTheDocument()
   })
 })
