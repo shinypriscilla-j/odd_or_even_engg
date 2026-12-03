@@ -48,6 +48,15 @@ export default function OddEvenCheckerPage() {
     numberInput.current?.focus()
   }
 
+  function handleClear() {
+    // Moving past any check in progress means its answer is ignored and the screen stays empty.
+    latestCheck.current++
+    setChecking(false)
+    setEntry('')
+    setResult(null)
+    setMessage(null)
+  }
+
   return (
     <main className="odd-even-checker">
       <h1>{TITLE}</h1>
@@ -78,7 +87,7 @@ export default function OddEvenCheckerPage() {
         >
           {CHECK_LABEL}
         </button>
-        <button type="button" className="btn-secondary">
+        <button type="button" className="btn-secondary" onClick={handleClear}>
           {CLEAR_LABEL}
         </button>
       </div>
