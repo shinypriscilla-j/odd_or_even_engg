@@ -34,6 +34,9 @@ body {
 }
 
 .odd-even-checker {
+  /* Tablet (600–1023px) and desktop (1024px and up): single column, centred, max width 480px. */
+  max-width: 480px;
+  margin: 24px auto;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -102,4 +105,13 @@ body {
   font-weight: 600;
   /* Long numbers wrap, never truncated (BR-07). */
   overflow-wrap: anywhere;
+}
+
+/* Mobile (below 600px): single column, full width with side margins; Check and Clear stay side by side. */
+@media (max-width: 599px) {
+  .odd-even-checker {
+    max-width: none;
+    margin: 16px;
+    padding: 16px;
+  }
 }
