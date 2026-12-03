@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { checkOddOrEven } from '../src/api/oddEvenCheckClient.ts'
 import OddEvenCheckerPage from '../src/pages/OddEvenCheckerPage.tsx'
+import type { CheckOutcome } from '../src/types/oddEvenCheck.ts'
 
 vi.mock('../src/api/oddEvenCheckClient.ts', () => ({ checkOddOrEven: vi.fn() }))
 
@@ -24,6 +25,26 @@ function renderPage() {
     field: screen.getByRole('textbox', { name: 'Number' }),
     check: screen.getByRole('button', { name: 'Check' }),
     clear: screen.getByRole('button', { name: 'Clear' }),
+  }
+}
+
+function odd(number: string): CheckOutcome {
+  return { kind: 'result', result: { number, classification: 'ODD' } }
+}
+
+function even(number: string): CheckOutcome {
+  return { kind: 'result', result: { number, classification: 'EVEN' } }
+}
+
+// An API answer the test releases when it chooses.
+function pendingAnswer() {
+  let release: (outcome: CheckOutcome) => void = () => {}
+  const promise = new Promise<CheckOutcome>((resolve) => {
+    release = resolve
+  })
+  checkMock.mockReturnValueOnce(promise)
+  return async (outcome: CheckOutcome) => {
+    await act(async () => release(outcome))
   }
 }
 
@@ -50,5 +71,111 @@ describe('F02 Add the Odd or Even Checker screen', () => {
     expect(check).toBeEnabled()
     expect(clear).toBeEnabled()
     expectNoResultOrMessage()
+  })
+})
+
+describe('F03 Check an entry and show its result', () => {
+  it('EVEN → "<number> is an Even number"', async () => {
+    checkMock.mockResolvedValue(even('8'))
+    const { user, field, check } = renderPage()
+
+    await user.type(field, '8')
+    await user.click(check)
+
+    expect(checkMock).toHaveBeenCalledWith('8')
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /^8 is an Even number$/,
+    )
+  })
+
+  it('ODD → "<number> is an Odd number"', async () => {
+    checkMock.mockResolvedValue(odd('7'))
+    const { user, field, check } = renderPage()
+
+    await user.type(field, '7')
+    await user.click(check)
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /^7 is an Odd number$/,
+    )
+  })
+
+  it('the field keeps the entry as typed; the result shows the number as returned', async () => {
+    checkMock.mockResolvedValue(odd('7'))
+    const { user, field, check } = renderPage()
+
+    await user.type(field, '+007')
+    await user.click(check)
+
+    expect(checkMock).toHaveBeenCalledWith('+007')
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /^7 is an Odd number$/,
+    )
+    expect(field).toHaveValue('+007')
+  })
+
+  it('a very long number is shown in full', async () => {
+    const long = '123456789012345678901234567890'
+    checkMock.mockResolvedValue(even(long))
+    const { user, field, check } = renderPage()
+
+    await user.type(field, long)
+    await user.click(check)
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      `${long} is an Even number`,
+    )
+  })
+
+  it('the result replaces an earlier result', async () => {
+    checkMock.mockResolvedValueOnce(odd('7')).mockResolvedValueOnce(even('8'))
+    const { user, field, check } = renderPage()
+
+    await user.type(field, '7')
+    await user.click(check)
+    await screen.findByText('7 is an Odd number')
+    await user.clear(field)
+    await user.type(field, '8')
+    await user.click(check)
+
+    expect(await screen.findByText('8 is an Even number')).toBeInTheDocument()
+    expect(screen.queryByText('7 is an Odd number')).not.toBeInTheDocument()
+  })
+
+  it('the result replaces an earlier message', async () => {
+    checkMock
+      .mockResolvedValueOnce({ kind: 'refused', code: 'OEC-4002' })
+      .mockResolvedValueOnce(odd('7'))
+    const { user, field, check } = renderPage()
+
+    await user.type(field, 'abc')
+    await user.click(check)
+    await screen.findByText('Please enter a valid number')
+    await user.clear(field)
+    await user.type(field, '7')
+    await user.click(check)
+
+    expect(await screen.findByText('7 is an Odd number')).toBeInTheDocument()
+    expect(
+      screen.queryByText('Please enter a valid number'),
+    ).not.toBeInTheDocument()
+  })
+
+  // Check is disabled while a check runs (F06), so the second check is started after Clear.
+  it('two checks whose answers arrive out of order → only the second one’s result shown', async () => {
+    const releaseFirst = pendingAnswer()
+    const releaseSecond = pendingAnswer()
+    const { user, field, check, clear } = renderPage()
+
+    await user.type(field, '8')
+    await user.click(check)
+    await user.click(clear)
+    await user.type(field, '9')
+    await user.click(check)
+    await releaseSecond(odd('9'))
+    await releaseFirst(even('8'))
+
+    expect(screen.getByRole('status')).toHaveTextContent(/^9 is an Odd number$/)
+    expect(screen.queryByText('8 is an Even number')).not.toBeInTheDocument()
   })
 })
