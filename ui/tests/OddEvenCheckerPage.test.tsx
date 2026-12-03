@@ -179,3 +179,68 @@ describe('F03 Check an entry and show its result', () => {
     expect(screen.queryByText('8 is an Even number')).not.toBeInTheDocument()
   })
 })
+
+describe('F04 Show the message for a refused or failed check', () => {
+  it.each<[string, CheckOutcome, string]>([
+    [
+      'OEC-4001',
+      { kind: 'refused', code: 'OEC-4001' },
+      'Please enter a number',
+    ],
+    [
+      'OEC-4002',
+      { kind: 'refused', code: 'OEC-4002' },
+      'Please enter a valid number',
+    ],
+    [
+      'OEC-4003',
+      { kind: 'refused', code: 'OEC-4003' },
+      'Please enter a whole number',
+    ],
+    [
+      'failed (OEC-4000, OEC-5000, timeout or no network)',
+      { kind: 'failed' },
+      'Something went wrong. Please try again.',
+    ],
+  ])(
+    '%s → "%s" under the Number field, entry as typed, focus on the field',
+    async (_name, outcome, message) => {
+      checkMock.mockResolvedValue(outcome)
+      const { user, field, check } = renderPage()
+
+      await user.type(field, '4.5')
+      await user.click(check)
+
+      expect(await screen.findByText(message)).toBeInTheDocument()
+      expect(field).toHaveAccessibleDescription(message)
+      expect(field).toBeInvalid()
+      expect(field).toHaveValue('4.5')
+      expect(field).toHaveFocus()
+    },
+  )
+
+  it.each<[string, CheckOutcome]>([
+    ['a refusal', { kind: 'refused', code: 'OEC-4002' }],
+    ['a failure', { kind: 'failed' }],
+  ])(
+    '%s removes the earlier result; no classification shown',
+    async (_name, outcome) => {
+      checkMock.mockResolvedValueOnce(odd('7')).mockResolvedValueOnce(outcome)
+      const { user, field, check } = renderPage()
+
+      await user.type(field, '7')
+      await user.click(check)
+      await screen.findByText('7 is an Odd number')
+      await user.clear(field)
+      await user.type(field, 'abc')
+      await user.click(check)
+
+      await screen.findByText(/^Please enter|^Something went wrong/)
+      expect(screen.queryByRole('status')).not.toBeInTheDocument()
+      expect(
+        screen.queryByText(/Odd number|Even number/),
+      ).not.toBeInTheDocument()
+      expect(field).toHaveValue('abc')
+    },
+  )
+})
