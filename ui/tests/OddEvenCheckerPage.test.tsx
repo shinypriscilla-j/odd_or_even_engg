@@ -244,3 +244,43 @@ describe('F04 Show the message for a refused or failed check', () => {
     },
   )
 })
+
+describe('F06 Show the loading state', () => {
+  it('while a check is in progress: Check disabled; field and Clear usable; earlier result stays', async () => {
+    checkMock.mockResolvedValueOnce(odd('7'))
+    const release = pendingAnswer()
+    const { user, field, check, clear } = renderPage()
+
+    await user.type(field, '7')
+    await user.click(check)
+    await screen.findByText('7 is an Odd number')
+    await user.clear(field)
+    await user.type(field, '8')
+    await user.click(check)
+
+    expect(check).toBeDisabled()
+    expect(clear).toBeEnabled()
+    await user.type(field, '0')
+    expect(field).toHaveValue('80')
+    expect(screen.getByText('7 is an Odd number')).toBeInTheDocument()
+
+    await release(even('80'))
+  })
+
+  it.each<[string, CheckOutcome]>([
+    ['a result', even('8')],
+    ['a refusal', { kind: 'refused', code: 'OEC-4003' }],
+    ['a failure', { kind: 'failed' }],
+  ])('answer arrives (%s) → Check enabled again', async (_name, outcome) => {
+    const release = pendingAnswer()
+    const { user, field, check } = renderPage()
+
+    await user.type(field, '8')
+    await user.click(check)
+    expect(check).toBeDisabled()
+
+    await release(outcome)
+
+    expect(check).toBeEnabled()
+  })
+})
