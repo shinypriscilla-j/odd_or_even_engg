@@ -284,3 +284,48 @@ describe('F06 Show the loading state', () => {
     expect(check).toBeEnabled()
   })
 })
+
+describe('F05 Clear the entry and the result', () => {
+  it('Clear → no API call made', async () => {
+    const { user, field, clear } = renderPage()
+
+    await user.type(field, '7')
+    await user.click(clear)
+
+    expect(checkMock).not.toHaveBeenCalled()
+  })
+
+  it.each<[string, CheckOutcome]>([
+    ['a result', odd('7')],
+    ['a message', { kind: 'refused', code: 'OEC-4002' }],
+  ])(
+    'Clear after %s → field empty; no result or message',
+    async (_name, outcome) => {
+      checkMock.mockResolvedValue(outcome)
+      const { user, field, check, clear } = renderPage()
+
+      await user.type(field, '7')
+      await user.click(check)
+      await screen.findByText(/Odd number|Please enter a valid number/)
+      await user.click(clear)
+
+      expect(field).toHaveValue('')
+      expectNoResultOrMessage()
+      expect(checkMock).toHaveBeenCalledTimes(1)
+    },
+  )
+
+  it('Clear while a check is in progress → that answer is ignored; the screen stays empty', async () => {
+    const release = pendingAnswer()
+    const { user, field, check, clear } = renderPage()
+
+    await user.type(field, '8')
+    await user.click(check)
+    await user.click(clear)
+    await release(even('8'))
+
+    expect(field).toHaveValue('')
+    expectNoResultOrMessage()
+    expect(check).toBeEnabled()
+  })
+})
