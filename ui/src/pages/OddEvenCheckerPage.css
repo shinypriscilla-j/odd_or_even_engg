@@ -34,7 +34,7 @@ body {
 }
 
 .odd-even-checker {
-  /* Tablet (600–1023px) and desktop (1024px and up): single column, centred, max width 480px. */
+  /* Tablet (600â€“1023px) and desktop (1024px and up): single column, centred, max width 480px. */
   max-width: 480px;
   margin: 24px auto;
   background: var(--card);
