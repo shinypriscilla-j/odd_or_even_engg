@@ -69,6 +69,17 @@ body {
   outline-offset: 1px;
 }
 
+.odd-even-checker .field input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.odd-even-checker .inline-error {
+  margin: 6px 0 0;
+  color: var(--error);
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .odd-even-checker .actions {
   display: flex;
   gap: 12px;
