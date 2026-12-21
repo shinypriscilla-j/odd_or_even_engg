@@ -1,0 +1,8 @@
+.venv/
+sor-data/
+config.yaml
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/

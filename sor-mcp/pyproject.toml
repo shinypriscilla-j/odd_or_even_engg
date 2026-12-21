@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "axworks-sor"
+version = "0.1.0"
+description = "axworks3 System of Record — feature-level local MCP server"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["mcp>=1.2.0,<2", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+axworks-sor = "axworks_sor.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+axworks_sor = ["tracker_templates/*.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,9 @@
+{
+  "type": "project",
+  "work_packages": [
+    { "id": "project-intake", "name": "Project Intake",
+      "activities": ["pm-proj-init", "ba-proj-intake", "ba-proj-propose", "pm-spec-review", "merge"] },
+    { "id": "project-to-capability-split", "name": "Project-to-Capability Split",
+      "activities": ["ba-proj-cap-split", "pm-capability-status-update", "merge"] }
+  ]
+}

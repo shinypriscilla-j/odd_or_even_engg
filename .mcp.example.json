@@ -1,0 +1,6 @@
+{
+  "_comment": "Reference only. The real .mcp.json is written per-OS by `python3 sor-mcp/configure.py` (gitignored). Windows form: {\"command\": \"cmd\", \"args\": [\"/c\", \"sor-mcp\\\\run-server.cmd\"]}.",
+  "mcpServers": {
+    "axworks-sor": { "command": "sh", "args": ["sor-mcp/run-server.sh"] }
+  }
+}

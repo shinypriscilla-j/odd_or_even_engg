@@ -1,0 +1,17 @@
+# axworks3 SoR — copy to config.yaml (configure.py does this for you).
+# Work-item model: Project → Capability → Unit (axworks2). The axworks3 workflow drives
+# the Unit level only; configure.py auto-provisions one root Project + Capability so Units
+# can be created under it.
+backend: local            # local | github
+
+# --- local backend (default; no token needed) ---
+data_dir: sor-data        # the record + artifacts store (sor.json, artifacts/) relative to this file
+# trackers_dir: ./my-tracker-templates   # optional override of the bundled project/capability/unit.json
+
+# --- github backend (set backend: github above, export GITHUB_TOKEN, fill these in) ---
+# github:
+#   owner: acxworks       # org/user that owns the tracker repo (+ optional Projects v2 board)
+#   project_id: ""        # Projects v2 board node id — optional; status sync is best-effort
+# repositories:
+#   tracker: acxworks/axworks3   # issues hold the work-item record + ledger
+#   spec:    acxworks/axworks3   # git files hold the spec artifacts
